@@ -1,14 +1,13 @@
 <!DOCTYPE html>
-<html lang="en">
 
+<html lang="en">
 <head>
-  <script>
+<script>
     window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
   </script>
-  <script defer src="/_vercel/insights/script.js"></script>
-
-  <!-- 自分のブラウザに目印を付ける -->
-  <script>
+<script defer="" src="/_vercel/insights/script.js"></script>
+<!-- 自分のブラウザに目印を付ける -->
+<script>
     try {
       if (location.search.indexOf('me=1') !== -1) {
         localStorage.setItem('isMe', '1');
@@ -17,169 +16,155 @@
     window.IS_ME = false;
     try { window.IS_ME = localStorage.getItem('isMe') === '1'; } catch (e) { }
   </script>
-
-  <!-- Google tag (gtag.js) -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-SRGF2MMYGD"></script>
-  <script>
+<!-- Google tag (gtag.js) -->
+<script async="" src="https://www.googletagmanager.com/gtag/js?id=G-SRGF2MMYGD"></script>
+<script>
     window.dataLayer = window.dataLayer || [];
     function gtag() { dataLayer.push(arguments); }
     gtag('js', new Date());
     gtag('config', 'G-SRGF2MMYGD', window.IS_ME ? { traffic_type: 'internal' } : {});
   </script>
-
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link rel="canonical" href="https://amekusa.vercel.app/en/sensor/">
-  <link rel="alternate" hreflang="ja" href="https://amekusa.vercel.app/sensor/">
-  <link rel="alternate" hreflang="en" href="https://amekusa.vercel.app/en/sensor/">
-  <link rel="alternate" hreflang="x-default" href="https://amekusa.vercel.app/sensor/">
-  <meta name="author" content="Amekusa">
-  <meta name="description" content="Real-time indoor temperature, outdoor temperature, and illuminance charts recorded by ESP32-S3 and balcony environmental sensors.">
-  <meta property="og:type" content="website">
-  <meta property="og:url" content="https://amekusa.vercel.app/en/sensor/">
-  <meta property="og:title" content="Living Space Climate Graph | Amekusa's Garden">
-  <meta property="og:description" content="Real-time indoor temperature, outdoor temperature, and illuminance charts recorded by ESP32-S3 and balcony environmental sensors.">
-  <meta property="og:image" content="https://amekusa.vercel.app/ogp.png">
-  <meta property="og:locale" content="en_US">
-  <meta property="og:site_name" content="Amekusa's Garden">
-  <title>Living Space Climate Graph | Amekusa's Garden</title>
-  <link rel="icon" href="../Favicon.png" type="image/png">
-  <link rel="apple-touch-icon" href="../amenoniwa.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500&family=Noto+Serif+JP:wght@300;400;600&display=swap" rel="stylesheet">
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
-  <link rel="stylesheet" href="../style.css">
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<link href="https://amekusa.vercel.app/en/sensor/" rel="canonical"/>
+<link href="https://amekusa.vercel.app/sensor/" hreflang="ja" rel="alternate"/>
+<link href="https://amekusa.vercel.app/en/sensor/" hreflang="en" rel="alternate"/>
+<link href="https://amekusa.vercel.app/sensor/" hreflang="x-default" rel="alternate"/>
+<meta content="Amekusa" name="author"/>
+<meta content="Real-time trend graphs of indoor temperature, outdoor temperature, and illuminance using the ESP32-S3 and a balcony environmental sensor." name="description"/>
+<meta content="website" property="og:type"/>
+<meta content="https://amekusa.vercel.app/en/sensor/" property="og:url"/>
+<meta content="Room Temperature and Thermal Conditions Graph | Amekusa's Garden" property="og:title"/>
+<meta content="Real-time trend graphs of indoor temperature, outdoor temperature, and illuminance using the ESP32-S3 and a balcony environmental sensor." property="og:description"/>
+<meta content="https://amekusa.vercel.app/ogp.png" property="og:image"/>
+<meta content="en_US" property="og:locale"/>
+<meta content="Amekusa's Garden" property="og:site_name"/>
+<title>Room Temperature and Thermal Conditions Graph | Amekusa's Garden</title>
+<link href="../Favicon.png" rel="icon" type="image/png"/>
+<link href="../amenoniwa.png" rel="apple-touch-icon"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500&amp;family=Noto+Serif+JP:wght@300;400;600&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<link href="../style.css" rel="stylesheet"/>
 </head>
-
 <body class="app-page sensor-page">
-  <div class="container">
-    <nav class="sensor-nav-top">
-      <a href="/en/">← Back to Garden</a>
-      <a href="/sensor/" class="nav-item">🌐 日本語</a>
-    </nav>
-
-    <header class="sensor-header">
-      <h1>Living Space Climate Graph</h1>
-      <p class="sensor-subtitle">
-        Time-series charts of room temperature, outdoor temperature, and illuminance recorded every 5 minutes by the indoor ESP32-S3 hub and battery-powered balcony ESP32-C3 node.
+<div class="container">
+<nav class="sensor-nav-top">
+<a href="/en/">← Back to Garden</a>
+<a class="nav-item" href="/sensor/">🌐 日本語</a>
+</nav>
+<header class="sensor-header">
+<h1>Living Space and Thermal Conditions Observation Graphs</h1>
+<p class="sensor-subtitle">
+        This graph shows the trends in indoor temperature, outdoor temperature, and illuminance recorded every 5 minutes by the ESP32-S3 indoors and the battery-powered ESP32-C3 slave unit on the balcony.
       </p>
-      <div class="sensor-essay-links">
-        <a href="/en/essays/2026-11-25-curtain.html">Related: Curtain Closure Prediction System →</a>
-        <a href="/en/essays/2026-12-03-sensor.html">Related: 24h Graph &amp; Illuminance Sensor Fix →</a>
-      </div>
-    </header>
-
-    <section class="sensor-current-grid" aria-label="Current readings">
-      <div class="sensor-metric-card">
-        <span class="sensor-metric-label"><span class="sensor-dot indoor"></span>Room Temp</span>
-        <span class="sensor-metric-value" id="current-indoor">--.-℃</span>
-        <span class="sensor-metric-sub" id="current-indoor-sub">Indoor Hub</span>
-      </div>
-      <div class="sensor-metric-card">
-        <span class="sensor-metric-label"><span class="sensor-dot outdoor"></span>Outdoor Temp</span>
-        <span class="sensor-metric-value" id="current-outdoor">--.-℃</span>
-        <span class="sensor-metric-sub" id="current-outdoor-sub">Balcony Node</span>
-      </div>
-      <div class="sensor-metric-card">
-        <span class="sensor-metric-label"><span class="sensor-dot lux"></span>Illuminance</span>
-        <span class="sensor-metric-value" id="current-lux">-- lx</span>
-        <span class="sensor-metric-sub" id="current-lux-sub">Outdoor CdS Sensor</span>
-      </div>
-      <div class="sensor-metric-card">
-        <span class="sensor-metric-label">Curtains &amp; Status</span>
-        <div><span class="curtain-badge" id="current-curtain-badge">Curtains: --</span></div>
-        <span class="sensor-metric-sub" id="current-last-action">Waiting for observations</span>
-      </div>
-    </section>
-
-    <div class="sensor-toolbar">
-      <div class="sensor-btn-group" role="group" aria-label="Time range">
-        <button type="button" class="sensor-btn" data-hours="6">6h</button>
-        <button type="button" class="sensor-btn active" data-hours="24">24h</button>
-        <button type="button" class="sensor-btn" data-hours="48">48h</button>
-        <button type="button" class="sensor-btn" data-hours="168">7d</button>
-      </div>
-
-      <div class="sensor-btn-group" role="group" aria-label="Series filter">
-        <button type="button" class="sensor-btn active" data-mode="all">Temp + Lux</button>
-        <button type="button" class="sensor-btn" data-mode="temp">Temp Only</button>
-        <button type="button" class="sensor-btn" data-mode="lux">Lux Only</button>
-      </div>
-
-      <div class="sensor-status-meta">
-        <span class="curtain-status-indicator offline" id="sensor-indicator" title="Waiting for observations"></span>
-        <span id="sensor-update-status">Loading...</span>
-        <button type="button" class="sensor-btn" id="sensor-refresh-btn" title="Refresh">↻ Refresh</button>
-      </div>
-    </div>
-
-    <div class="sensor-notice" id="sensor-notice" style="display: none;"></div>
-
-    <section class="sensor-chart-card">
-      <div class="sensor-chart-wrap">
-        <canvas id="sensor-chart"></canvas>
-      </div>
-    </section>
-
-    <section class="sensor-stats-grid" aria-label="Period statistics">
-      <div class="sensor-stat-box">
-        <h3>Room Temp (Period)</h3>
-        <div class="sensor-stat-row"><span>Max / Min</span><span id="stat-indoor-minmax">--.- / --.- ℃</span></div>
-        <div class="sensor-stat-row"><span>Average</span><span id="stat-indoor-avg">--.- ℃</span></div>
-      </div>
-      <div class="sensor-stat-box">
-        <h3>Outdoor Temp (Period)</h3>
-        <div class="sensor-stat-row"><span>Max / Min</span><span id="stat-outdoor-minmax">--.- / --.- ℃</span></div>
-        <div class="sensor-stat-row"><span>Average</span><span id="stat-outdoor-avg">--.- ℃</span></div>
-      </div>
-      <div class="sensor-stat-box">
-        <h3>Illuminance &amp; Samples</h3>
-        <div class="sensor-stat-row"><span>Max / Avg</span><span id="stat-lux-maxavg">-- / -- lx</span></div>
-        <div class="sensor-stat-row"><span>Data Points</span><span id="stat-point-count">0 pts</span></div>
-      </div>
-    </section>
-
-    <section class="sensor-log-section">
-      <h2>Recent Readings (Latest 20)</h2>
-      <div class="sensor-log-table-wrap">
-        <table class="sensor-log-table">
-          <thead>
-            <tr>
-              <th>Time</th>
-              <th>Room</th>
-              <th>Outdoor</th>
-              <th>Illuminance</th>
-              <th>Curtains</th>
-              <th>Event</th>
-            </tr>
-          </thead>
-          <tbody id="sensor-log-body">
-            <tr>
-              <td colspan="6" style="text-align:center; opacity:0.6;">Loading...</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-
-    <footer style="margin-top: 3.5rem;">
-      <p>Copyright &copy; amekusa All Rights Reserved.</p>
-    </footer>
-  </div>
-
-  <script>
-    const isEn = true;
+<div class="sensor-essay-links">
+<a href="/en/essays/2026-11-25-curtain.html">Related Article: Curtain Closing Timer System →</a>
+<a href="/en/essays/2026-12-03-sensor.html">Related Article: 24-Hour Graph and Illuminance Sensor Improvements →</a>
+</div>
+</header>
+<section aria-label="現在の観測値" class="sensor-current-grid">
+<div class="sensor-metric-card">
+<span class="sensor-metric-label"><span class="sensor-dot indoor"></span>Room temperature</span>
+<span class="sensor-metric-value" id="current-indoor">--.-℃</span>
+<span class="sensor-metric-sub" id="current-indoor-sub">Indoor Base Station</span>
+</div>
+<div class="sensor-metric-card">
+<span class="sensor-metric-label"><span class="sensor-dot outdoor"></span>Outside air</span>
+<span class="sensor-metric-value" id="current-outdoor">--.-℃</span>
+<span class="sensor-metric-sub" id="current-outdoor-sub">Balcony Subunit</span>
+</div>
+<div class="sensor-metric-card">
+<span class="sensor-metric-label"><span class="sensor-dot lux"></span>Illuminance</span>
+<span class="sensor-metric-value" id="current-lux">-- lx</span>
+<span class="sensor-metric-sub" id="current-lux-sub">Outdoor CdS Sensor</span>
+</div>
+<div class="sensor-metric-card">
+<span class="sensor-metric-label">Curtains · Operational Status</span>
+<div><span class="curtain-badge" id="current-curtain-badge">Curtains: --</span></div>
+<span class="sensor-metric-sub" id="current-last-action">Waiting for observations</span>
+</div>
+</section>
+<div class="sensor-toolbar">
+<div aria-label="表示期間" class="sensor-btn-group" role="group">
+<button class="sensor-btn" data-hours="6" type="button">6 hours</button>
+<button class="sensor-btn active" data-hours="24" type="button">24 hours</button>
+<button class="sensor-btn" data-hours="48" type="button">48 hours</button>
+<button class="sensor-btn" data-hours="168" type="button">7 days</button>
+</div>
+<div aria-label="表示項目" class="sensor-btn-group" role="group">
+<button class="sensor-btn active" data-mode="all" type="button">Temperature + Illuminance</button>
+<button class="sensor-btn" data-mode="temp" type="button">Temperature Only</button>
+<button class="sensor-btn" data-mode="lux" type="button">Illuminance Only</button>
+</div>
+<div class="sensor-status-meta">
+<span class="curtain-status-indicator offline" id="sensor-indicator" title="Waiting for observations"></span>
+<span id="sensor-update-status">Loading...</span>
+<button class="sensor-btn" id="sensor-refresh-btn" title="Reload" type="button">↻ Update</button>
+</div>
+</div>
+<div class="sensor-notice" id="sensor-notice" style="display: none;"></div>
+<section class="sensor-chart-card">
+<div class="sensor-chart-wrap">
+<canvas id="sensor-chart"></canvas>
+</div>
+</section>
+<section aria-label="期間統計" class="sensor-stats-grid">
+<div class="sensor-stat-box">
+<h3>Room Temperature (Historical Data)</h3>
+<div class="sensor-stat-row"><span>Highest / Lowest</span><span id="stat-indoor-minmax">--.- / --.- ℃</span></div>
+<div class="sensor-stat-row"><span>average</span><span id="stat-indoor-avg">--.- ℃</span></div>
+</div>
+<div class="sensor-stat-box">
+<h3>Outdoor Temperature (Periodic Statistics)</h3>
+<div class="sensor-stat-row"><span>Highest / Lowest</span><span id="stat-outdoor-minmax">--.- / --.- ℃</span></div>
+<div class="sensor-stat-row"><span>average</span><span id="stat-outdoor-avg">--.- ℃</span></div>
+</div>
+<div class="sensor-stat-box">
+<h3>Illuminance and Number of Samples</h3>
+<div class="sensor-stat-row"><span>Maximum / Average</span><span id="stat-lux-maxavg">-- / -- lx</span></div>
+<div class="sensor-stat-row"><span>Number of Data Records</span><span id="stat-point-count">0 results</span></div>
+</div>
+</section>
+<section class="sensor-log-section">
+<h2>Recent Observation History (Last 20 Entries)</h2>
+<div class="sensor-log-table-wrap">
+<table class="sensor-log-table">
+<thead>
+<tr>
+<th>Time</th>
+<th>Room temperature</th>
+<th>Outside air</th>
+<th>Illuminance</th>
+<th>Curtains</th>
+<th>Events</th>
+</tr>
+</thead>
+<tbody id="sensor-log-body">
+<tr>
+<td colspan="6" style="text-align:center; opacity:0.6;">Loading...</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<footer style="margin-top: 3.5rem;">
+<p>Copyright © amekusa All Rights Reserved.</p>
+</footer>
+</div>
+<script>
+    const isEn = document.documentElement.lang === 'en' || location.pathname.indexOf('/en/') !== -1;
 
     const ACTION_MAP_EN = {
-      '冬・採光（開）': 'Winter Sunlight (Open)',
-      '冬・断熱（閉）': 'Winter Insulation (Closed)',
-      '夏・遮熱（閉）': 'Summer Heat Shield (Closed)',
-      '夏・排熱（開）': 'Summer Heat Exhaust (Open)',
-      '日中換気（窓開け）': 'Midday Vent (Open Window)',
-      '夕涼み（窓開け）': 'Evening Breeze (Open Window)',
-      '朝の窓閉め': 'Morning Window Close',
-      'テスト再生': 'Test Audio'
+      'Winter \u00b7 Natural Light (Open)': 'Winter Sunlight (Open)',
+      'Winter \u00b7 Insulation (Closed)': 'Winter Insulation (Closed)',
+      'Summer \u00b7 Heat Shielding (Closed)': 'Summer Heat Shield (Closed)',
+      'Summer \u00b7 Heat Dissipation (Open)': 'Summer Heat Exhaust (Open)',
+      'Daytime Ventilation (Opening Windows)': 'Midday Vent (Open Window)',
+      'Evening Cooling (Opening the Window)': 'Evening Breeze (Open Window)',
+      'Closing the Windows in the Morning': 'Morning Window Close',
+      'Test Playback': 'Test Audio'
     };
 
     let selectedHours = 24;
@@ -211,18 +196,22 @@
     }
 
     function formatActionText(rec) {
-      if (!rec) return 'Normal Cruise';
-      const actionText = rec.last_action;
-      if (rec.last_action_en) return rec.last_action_en;
-      if (ACTION_MAP_EN[actionText]) return ACTION_MAP_EN[actionText];
-      if (!actionText || actionText === 'なし' || actionText === 'None') return 'Normal Cruise';
+      if (!rec) return isEn ? 'Normal Cruise' : 'During Normal Cruise';
+      let actionText = rec.last_action;
+      if (isEn) {
+        if (rec.last_action_en) return rec.last_action_en;
+        if (ACTION_MAP_EN[actionText]) return ACTION_MAP_EN[actionText];
+        if (!actionText || actionText === 'None' || actionText === 'None') return 'Normal Cruise';
+        return actionText;
+      }
+      if (!actionText || actionText === 'None') return 'During Normal Cruise';
       return actionText;
     }
 
     function formatCurtainState(state) {
-      if (state === 'CLOSED') return 'Closed';
-      if (state === 'OPEN') return 'Open';
-      return 'Unknown';
+      if (state === 'CLOSED') return isEn ? 'Closed' : 'Closed';
+      if (state === 'OPEN') return isEn ? 'Open' : 'Open';
+      return isEn ? 'Unknown' : 'Unknown';
     }
 
     function getThemeColors() {
@@ -268,7 +257,7 @@
       const statusEl = document.getElementById('sensor-update-status');
 
       if (!latest) {
-        statusEl.textContent = 'Waiting for data';
+        statusEl.textContent = isEn ? 'Waiting for data' : 'Waiting for data';
         indicatorEl.classList.add('offline');
         return;
       }
@@ -279,19 +268,21 @@
 
       const isClosed = latest.curtain_state === 'CLOSED';
       const isOpen = latest.curtain_state === 'OPEN';
-      badgeEl.textContent = 'Curtains: ' + formatCurtainState(latest.curtain_state);
+      const curtainPrefix = isEn ? 'Curtains: ' : 'Curtains: ';
+      badgeEl.textContent = curtainPrefix + formatCurtainState(latest.curtain_state);
       badgeEl.className = 'curtain-badge ' + (isClosed ? 'closed' : isOpen ? 'open' : '');
       actionEl.textContent = formatActionText(latest);
 
       const ms = getRecordTimeMs(latest);
       if (ms > 0) {
-        statusEl.textContent = 'Updated: ' + formatTimeLabel(ms, true);
+        const timeStr = formatTimeLabel(ms, true);
+        statusEl.textContent = (isEn ? 'Updated: ' : 'Latest Received: ') + timeStr;
       } else {
-        statusEl.textContent = 'Synced';
+        statusEl.textContent = isEn ? 'Synced' : 'Synchronization Complete';
       }
 
       indicatorEl.classList.remove('offline');
-      indicatorEl.title = 'Online (ESP32-S3 is running)';
+      indicatorEl.title = isEn ? 'Online (ESP32-S3 is running)' : 'Online (ESP32-S3 is running)';
     }
 
     function updateStats(records) {
@@ -316,7 +307,9 @@
       document.getElementById('stat-lux-maxavg').textContent = luxStats
         ? `${Math.round(luxStats.max)} / ${Math.round(luxStats.avg)} lx`
         : '-- / -- lx';
-      document.getElementById('stat-point-count').textContent = `${records.length} pts`;
+      document.getElementById('stat-point-count').textContent = isEn
+        ? `${records.length} pts`
+        : `${records.length} items`;
     }
 
     function updateLogTable(records) {
@@ -329,7 +322,7 @@
         td.colSpan = 6;
         td.style.textAlign = 'center';
         td.style.opacity = '0.6';
-        td.textContent = 'No data yet';
+        td.textContent = isEn ? 'No data yet' : 'No data available';
         tr.appendChild(td);
         tbody.appendChild(tr);
         return;
@@ -360,10 +353,14 @@
       const noticeEl = document.getElementById('sensor-notice');
       if (records.length === 0) {
         noticeEl.style.display = 'block';
-        noticeEl.textContent = 'Waiting for sensor data from ESP32-S3.';
+        noticeEl.textContent = isEn
+          ? 'Waiting for sensor data from ESP32-S3.'
+          : 'Waiting to receive data from the ESP32-S3.';
       } else if (records.length <= 2) {
         noticeEl.style.display = 'block';
-        noticeEl.textContent = 'History logging has just started. Data points will be plotted automatically every 5 minutes as the ESP32-S3 reports.';
+        noticeEl.textContent = isEn
+          ? 'History logging has just started. Data points will be plotted automatically every 5 minutes as the ESP32-S3 reports.'
+          : 'We have started collecting historical data. The graph will be plotted sequentially in response to the 5-minute intervals at which data is transmitted from the ESP32-S3.';
       } else {
         noticeEl.style.display = 'none';
       }
@@ -381,7 +378,7 @@
       const datasets = [];
       if (showTemp) {
         datasets.push({
-          label: 'Room Temp (°C)',
+          label: isEn ? 'Room Temp (°C)' : 'Room Temperature (\u00b0C)',
           data: indoorData,
           borderColor: colors.indoor,
           backgroundColor: colors.indoor,
@@ -393,7 +390,7 @@
           yAxisID: 'yTemp'
         });
         datasets.push({
-          label: 'Outdoor Temp (°C)',
+          label: isEn ? 'Outdoor Temp (°C)' : 'Outside Temperature (\u00b0C)',
           data: outdoorData,
           borderColor: colors.outdoor,
           backgroundColor: colors.outdoor,
@@ -408,7 +405,7 @@
 
       if (showLux) {
         datasets.push({
-          label: 'Illuminance (lx)',
+          label: isEn ? 'Illuminance (lx)' : 'Illuminance (lx)',
           data: luxData,
           borderColor: colors.lux,
           backgroundColor: colors.luxFill,
@@ -441,7 +438,7 @@
           position: 'left',
           title: {
             display: true,
-            text: 'Temperature (°C)',
+            text: isEn ? 'Temperature (°C)' : 'Temperature (\u00b0C)',
             color: colors.text
           },
           ticks: {
@@ -462,7 +459,7 @@
           suggestedMax: 100,
           title: {
             display: true,
-            text: 'Illuminance (lx)',
+            text: isEn ? 'Illuminance (lx)' : 'Illuminance (lx)',
             color: colors.text
           },
           ticks: {
@@ -511,7 +508,8 @@
                   const idx = items[0].dataIndex;
                   const rec = records[idx];
                   if (!rec) return '';
-                  return `Curtains: ${formatCurtainState(rec.curtain_state)}`;
+                  const cLabel = isEn ? 'Curtains' : 'Curtains';
+                  return `${cLabel}: ${formatCurtainState(rec.curtain_state)}`;
                 }
               }
             }
@@ -541,7 +539,7 @@
         refreshView();
       } catch (err) {
         console.warn('Failed to fetch sensor history:', err);
-        statusEl.textContent = 'Connection error';
+        statusEl.textContent = isEn ? 'Connection error' : 'Retrieval Error';
         indicatorEl.classList.add('offline');
       }
     }
@@ -578,5 +576,4 @@
     });
   </script>
 </body>
-
 </html>
