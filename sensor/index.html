@@ -329,29 +329,39 @@
 
     function updateLogTable(records) {
       const tbody = document.getElementById('sensor-log-body');
+      tbody.textContent = '';
+
       if (!records || records.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; opacity:0.6;">${isEn ? 'No data yet' : 'データがありません'}</td></tr>`;
+        const tr = document.createElement('tr');
+        const td = document.createElement('td');
+        td.colSpan = 6;
+        td.style.textAlign = 'center';
+        td.style.opacity = '0.6';
+        td.textContent = isEn ? 'No data yet' : 'データがありません';
+        tr.appendChild(td);
+        tbody.appendChild(tr);
         return;
       }
 
       const recent = [...records].reverse().slice(0, 20);
-      tbody.innerHTML = recent.map(rec => {
+      for (const rec of recent) {
         const ms = getRecordTimeMs(rec);
-        const timeStr = ms > 0 ? formatTimeLabel(ms, true) : '--';
-        const indoor = typeof rec.indoor_temp === 'number' ? `${rec.indoor_temp.toFixed(1)}℃` : '--';
-        const outdoor = typeof rec.outdoor_temp === 'number' ? `${rec.outdoor_temp.toFixed(1)}℃` : '--';
-        const lux = typeof rec.lux === 'number' ? `${Math.round(rec.lux)} lx` : '--';
-        const curtain = formatCurtainState(rec.curtain_state);
-        const action = formatActionText(rec);
-        return `<tr>
-          <td>${timeStr}</td>
-          <td>${indoor}</td>
-          <td>${outdoor}</td>
-          <td>${lux}</td>
-          <td>${curtain}</td>
-          <td>${action}</td>
-        </tr>`;
-      }).join('');
+        const cells = [
+          ms > 0 ? formatTimeLabel(ms, true) : '--',
+          typeof rec.indoor_temp === 'number' ? `${rec.indoor_temp.toFixed(1)}℃` : '--',
+          typeof rec.outdoor_temp === 'number' ? `${rec.outdoor_temp.toFixed(1)}℃` : '--',
+          typeof rec.lux === 'number' ? `${Math.round(rec.lux)} lx` : '--',
+          formatCurtainState(rec.curtain_state),
+          formatActionText(rec)
+        ];
+        const tr = document.createElement('tr');
+        for (const text of cells) {
+          const td = document.createElement('td');
+          td.textContent = text;
+          tr.appendChild(td);
+        }
+        tbody.appendChild(tr);
+      }
     }
 
     function renderChart(records) {

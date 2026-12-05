@@ -1,9 +1,12 @@
+import crypto from 'crypto';
 import net from 'net';
 import tls from 'tls';
 
 const HISTORY_KEY = 'curtain:history';
 const LATEST_KEY = 'curtain:latest';
 const MAX_HISTORY_ITEMS = 2016; // 7 days at 5-minute intervals
+const ALLOWED_CURTAIN_STATES = new Set(['OPEN', 'CLOSED', 'UNKNOWN']);
+const MAX_STRING_LEN = 120;
 
 /**
  * Parse one complete RESP value from a Buffer starting at offset.
@@ -31,14 +34,18 @@ export function parseRespValue(buf, offset = 0) {
   }
 
   if (prefix === ':') {
+    const num = parseInt(buf.toString('utf8', offset + 1, lineEnd), 10);
     return {
-      value: parseInt(buf.toString('utf8', offset + 1, lineEnd), 10),
+      value: Number.isFinite(num) ? num : 0,
       nextOffset: lineEnd + 2
     };
   }
 
   if (prefix === '$') {
     const len = parseInt(buf.toString('utf8', offset + 1, lineEnd), 10);
+    if (!Number.isFinite(len) || len < -1) {
+      return { error: 'Invalid RESP bulk length', nextOffset: lineEnd + 2 };
+    }
     if (len === -1) {
       return { value: null, nextOffset: lineEnd + 2 };
     }
@@ -53,6 +60,9 @@ export function parseRespValue(buf, offset = 0) {
 
   if (prefix === '*') {
     const count = parseInt(buf.toString('utf8', offset + 1, lineEnd), 10);
+    if (!Number.isFinite(count) || count < -1) {
+      return { error: 'Invalid RESP array length', nextOffset: lineEnd + 2 };
+    }
     if (count === -1) {
       return { value: null, nextOffset: lineEnd + 2 };
     }
@@ -171,7 +181,7 @@ function enrichRecord(rec) {
     } else if (rec.last_action === 'なし' || !rec.last_action) {
       rec.last_action_en = 'Normal Cruise';
     } else {
-      rec.last_action_en = rec.last_action;
+      rec.last_action_en = String(rec.last_action).slice(0, MAX_STRING_LEN);
     }
   }
   return rec;
@@ -197,7 +207,7 @@ function parseRecord(raw) {
       }
     }
   }
-  if (!payload || typeof payload !== 'object') return null;
+  if (!payload || typeof payload !== 'object' || Array.isArray(payload)) return null;
   return enrichRecord(payload);
 }
 
@@ -207,10 +217,28 @@ function getRecordTimeMs(rec) {
     const parsed = Date.parse(rec.updated_at);
     if (!Number.isNaN(parsed)) return parsed;
   }
-  if (typeof rec.timestamp === 'number') {
+  if (typeof rec.timestamp === 'number' && Number.isFinite(rec.timestamp)) {
     return rec.timestamp > 1e12 ? rec.timestamp : rec.timestamp * 1000;
   }
   return 0;
+}
+
+function safeCompareSecret(provided, expected) {
+  if (typeof provided !== 'string' || typeof expected !== 'string') return false;
+  const a = Buffer.from(provided, 'utf8');
+  const b = Buffer.from(expected, 'utf8');
+  if (a.length !== b.length) return false;
+  return crypto.timingSafeEqual(a, b);
+}
+
+function sanitizeFiniteNumber(val) {
+  return typeof val === 'number' && Number.isFinite(val) ? val : null;
+}
+
+function sanitizeString(val, fallback) {
+  if (typeof val !== 'string') return fallback;
+  const trimmed = val.trim();
+  return trimmed ? trimmed.slice(0, MAX_STRING_LEN) : fallback;
 }
 
 async function upstashCommand(restUrl, restToken, commandArgs) {
@@ -254,11 +282,10 @@ function buildHistoryResponse(rawLatest, rawHistoryList) {
 }
 
 export default async function handler(req, res) {
-  // CORS configuration
-  res.setHeader('Access-Control-Allow-Credentials', 'true');
+  // CORS configuration (public read / API-key-protected write; no cookies)
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET,OPTIONS,POST,HEAD');
-  res.setHeader('Access-Control-Allow-Headers', 'X-CSRF-Token, X-Requested-With, Accept, Accept-Version, Content-Length, Content-MD5, Content-Type, Date, X-Api-Version, x-api-key, Authorization');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, x-api-key, Authorization');
 
   if (req.method === 'OPTIONS' || req.method === 'HEAD') {
     return res.status(200).end();
@@ -293,7 +320,8 @@ export default async function handler(req, res) {
         const payload = parseRecord(rawLatest);
         return res.status(200).json(payload || { status: 'waiting_for_data' });
       } catch (err) {
-        return res.status(err.statusCode || 500).json({ error: err.message });
+        console.error('Upstash GET error:', err);
+        return res.status(500).json({ error: 'Failed to fetch sensor data' });
       }
     }
 
@@ -313,22 +341,27 @@ export default async function handler(req, res) {
         const payload = parseRecord(rawLatest);
         return res.status(200).json(payload || { status: 'waiting_for_data' });
       } catch (err) {
-        return res.status(500).json({ error: 'Redis Error: ' + err.message });
+        console.error('Redis TCP GET error:', err);
+        return res.status(500).json({ error: 'Failed to fetch sensor data' });
       }
     }
 
-    return res.status(500).json({ error: 'No Redis configuration found on server.' });
+    return res.status(500).json({ error: 'Service not configured' });
   }
 
   // --- POST: Save latest status & append to history from ESP32 ---
   if (req.method === 'POST') {
     const headers = req.headers || {};
     const expectedKey = process.env.CURTAIN_API_KEY;
-    const clientKey = headers['x-api-key'] || (headers.authorization && headers.authorization.replace(/^Bearer\s+/i, ''));
+    const rawAuth = typeof headers.authorization === 'string' ? headers.authorization : '';
+    const bearerMatch = rawAuth.match(/^Bearer\s+(.+)$/i);
+    const clientKey = typeof headers['x-api-key'] === 'string'
+      ? headers['x-api-key']
+      : (bearerMatch ? bearerMatch[1] : '');
 
     // Check API Key if configured
-    if (expectedKey && clientKey !== expectedKey) {
-      return res.status(401).json({ error: 'Unauthorized: Invalid API key' });
+    if (expectedKey && !safeCompareSecret(clientKey, expectedKey)) {
+      return res.status(401).json({ error: 'Unauthorized' });
     }
 
     let body = req.body;
@@ -339,22 +372,22 @@ export default async function handler(req, res) {
         return res.status(400).json({ error: 'Bad Request: Invalid JSON' });
       }
     }
-    body = body || {};
 
-    // Ensure valid json object
-    if (!body || typeof body !== 'object') {
-      return res.status(400).json({ error: 'Bad Request: JSON body required' });
+    if (!body || typeof body !== 'object' || Array.isArray(body)) {
+      return res.status(400).json({ error: 'Bad Request: JSON object required' });
     }
 
-    // Standardize payload
+    const rawState = typeof body.curtain_state === 'string' ? body.curtain_state.trim().toUpperCase() : 'UNKNOWN';
+    const curtainState = ALLOWED_CURTAIN_STATES.has(rawState) ? rawState : 'UNKNOWN';
+
     const record = {
-      timestamp: body.timestamp || Math.floor(Date.now() / 1000),
-      outdoor_temp: typeof body.outdoor_temp === 'number' ? body.outdoor_temp : null,
-      indoor_temp: typeof body.indoor_temp === 'number' ? body.indoor_temp : null,
-      lux: typeof body.lux === 'number' ? body.lux : null,
-      curtain_state: body.curtain_state || 'UNKNOWN',
-      last_action: body.last_action || 'なし',
-      action_time: body.action_time || '',
+      timestamp: sanitizeFiniteNumber(body.timestamp) ?? Math.floor(Date.now() / 1000),
+      outdoor_temp: sanitizeFiniteNumber(body.outdoor_temp),
+      indoor_temp: sanitizeFiniteNumber(body.indoor_temp),
+      lux: sanitizeFiniteNumber(body.lux),
+      curtain_state: curtainState,
+      last_action: sanitizeString(body.last_action, 'なし'),
+      action_time: sanitizeString(body.action_time, ''),
       updated_at: new Date().toISOString()
     };
     enrichRecord(record);
@@ -372,7 +405,8 @@ export default async function handler(req, res) {
 
         return res.status(200).json({ success: true, saved: record });
       } catch (err) {
-        return res.status(err.statusCode || 500).json({ error: err.message });
+        console.error('Upstash POST error:', err);
+        return res.status(500).json({ error: 'Failed to save sensor data' });
       }
     }
 
@@ -386,11 +420,12 @@ export default async function handler(req, res) {
         ]);
         return res.status(200).json({ success: true, saved: record });
       } catch (err) {
-        return res.status(500).json({ error: 'Redis Error: ' + err.message });
+        console.error('Redis TCP POST error:', err);
+        return res.status(500).json({ error: 'Failed to save sensor data' });
       }
     }
 
-    return res.status(500).json({ error: 'No Redis configuration found on server.' });
+    return res.status(500).json({ error: 'Service not configured' });
   }
 
   return res.status(405).json({ error: 'Method Not Allowed' });
