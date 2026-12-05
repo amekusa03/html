@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+  <script>
+    window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+  </script>
+  <script defer src="/_vercel/insights/script.js"></script>
+
+  <!-- 自分のブラウザに目印を付ける -->
+  <script>
+    try {
+      if (location.search.indexOf('me=1') !== -1) {
+        localStorage.setItem('isMe', '1');
+      }
+    } catch (e) { }
+    window.IS_ME = false;
+    try { window.IS_ME = localStorage.getItem('isMe') === '1'; } catch (e) { }
+  </script>
+
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-SRGF2MMYGD"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag() { dataLayer.push(arguments); }
+    gtag('js', new Date());
+    gtag('config', 'G-SRGF2MMYGD', window.IS_ME ? { traffic_type: 'internal' } : {});
+  </script>
+
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="canonical" href="https://amekusa.vercel.app/sensor/">
+  <link rel="alternate" hreflang="ja" href="https://amekusa.vercel.app/sensor/">
+  <link rel="alternate" hreflang="en" href="https://amekusa.vercel.app/en/sensor/">
+  <link rel="alternate" hreflang="x-default" href="https://amekusa.vercel.app/sensor/">
+  <meta name="author" content="雨草 (Amekusa)">
+  <meta name="description" content="ESP32-S3とベランダ環境センサーによる室温・外気温・照度のリアルタイム推移グラフ。">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://amekusa.vercel.app/sensor/">
+  <meta property="og:title" content="居室・温熱観測グラフ | 雨草の庭">
+  <meta property="og:description" content="ESP32-S3とベランダ環境センサーによる室温・外気温・照度のリアルタイム推移グラフ。">
+  <meta property="og:image" content="https://amekusa.vercel.app/ogp.png">
+  <meta property="og:locale" content="ja_JP">
+  <meta property="og:site_name" content="雨草の庭">
+  <title>居室・温熱観測グラフ | 雨草の庭</title>
+  <link rel="icon" href="../Favicon.png" type="image/png">
+  <link rel="apple-touch-icon" href="../amenoniwa.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500&family=Noto+Serif+JP:wght@300;400;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="../style.css">
+</head>
+
+<body class="app-page sensor-page">
+  <div class="container">
+    <nav class="sensor-nav-top">
+      <a href="../index.html">← 庭に戻る</a>
+      <a href="../en/sensor/" class="nav-item">🌐 English</a>
+    </nav>
+
+    <header class="sensor-header">
+      <h1>居室・温熱観測グラフ</h1>
+      <p class="sensor-subtitle">
+        屋内の ESP32-S3 とベランダの電池駆動 ESP32-C3 子機が 5 分おきに記録する室温・外気温・照度の推移グラフです。
+      </p>
+      <div class="sensor-essay-links">
+        <a href="../essays/2026-11-25-curtain.html">関連記事: カーテンの閉め時システム →</a>
+        <a href="../essays/2026-12-03-sensor.html">関連記事: 24時間グラフと照度センサー改善 →</a>
+      </div>
+    </header>
+
+    <section class="sensor-current-grid" aria-label="現在の観測値">
+      <div class="sensor-metric-card">
+        <span class="sensor-metric-label"><span class="sensor-dot indoor"></span>室温</span>
+        <span class="sensor-metric-value" id="current-indoor">--.-℃</span>
+        <span class="sensor-metric-sub" id="current-indoor-sub">屋内親機</span>
+      </div>
+      <div class="sensor-metric-card">
+        <span class="sensor-metric-label"><span class="sensor-dot outdoor"></span>外気</span>
+        <span class="sensor-metric-value" id="current-outdoor">--.-℃</span>
+        <span class="sensor-metric-sub" id="current-outdoor-sub">ベランダ子機</span>
+      </div>
+      <div class="sensor-metric-card">
+        <span class="sensor-metric-label"><span class="sensor-dot lux"></span>照度</span>
+        <span class="sensor-metric-value" id="current-lux">-- lx</span>
+        <span class="sensor-metric-sub" id="current-lux-sub">屋外CdSセンサー</span>
+      </div>
+      <div class="sensor-metric-card">
+        <span class="sensor-metric-label">カーテン・稼働状況</span>
+        <div><span class="curtain-badge" id="current-curtain-badge">カーテン: --</span></div>
+        <span class="sensor-metric-sub" id="current-last-action">観測待機中</span>
+      </div>
+    </section>
+
+    <div class="sensor-toolbar">
+      <div class="sensor-btn-group" role="group" aria-label="表示期間">
+        <button type="button" class="sensor-btn" data-hours="6">6時間</button>
+        <button type="button" class="sensor-btn active" data-hours="24">24時間</button>
+        <button type="button" class="sensor-btn" data-hours="48">48時間</button>
+        <button type="button" class="sensor-btn" data-hours="168">7日間</button>
+      </div>
+
+      <div class="sensor-btn-group" role="group" aria-label="表示項目">
+        <button type="button" class="sensor-btn active" data-mode="all">温度 + 照度</button>
+        <button type="button" class="sensor-btn" data-mode="temp">温度のみ</button>
+        <button type="button" class="sensor-btn" data-mode="lux">照度のみ</button>
+      </div>
+
+      <div class="sensor-status-meta">
+        <span class="curtain-status-indicator offline" id="sensor-indicator" title="観測待機中"></span>
+        <span id="sensor-update-status">読み込み中...</span>
+        <button type="button" class="sensor-btn" id="sensor-refresh-btn" title="再読み込み">↻ 更新</button>
+      </div>
+    </div>
+
+    <div class="sensor-notice" id="sensor-notice" style="display: none;"></div>
+
+    <section class="sensor-chart-card">
+      <div class="sensor-chart-wrap">
+        <canvas id="sensor-chart"></canvas>
+      </div>
+    </section>
+
+    <section class="sensor-stats-grid" aria-label="期間統計">
+      <div class="sensor-stat-box">
+        <h3>室温 (期間統計)</h3>
+        <div class="sensor-stat-row"><span>最高 / 最低</span><span id="stat-indoor-minmax">--.- / --.- ℃</span></div>
+        <div class="sensor-stat-row"><span>平均</span><span id="stat-indoor-avg">--.- ℃</span></div>
+      </div>
+      <div class="sensor-stat-box">
+        <h3>外気温 (期間統計)</h3>
+        <div class="sensor-stat-row"><span>最高 / 最低</span><span id="stat-outdoor-minmax">--.- / --.- ℃</span></div>
+        <div class="sensor-stat-row"><span>平均</span><span id="stat-outdoor-avg">--.- ℃</span></div>
+      </div>
+      <div class="sensor-stat-box">
+        <h3>照度・サンプル数</h3>
+        <div class="sensor-stat-row"><span>最大 / 平均</span><span id="stat-lux-maxavg">-- / -- lx</span></div>
+        <div class="sensor-stat-row"><span>データ件数</span><span id="stat-point-count">0 件</span></div>
+      </div>
+    </section>
+
+    <section class="sensor-log-section">
+      <h2>最近の観測履歴（最新20件）</h2>
+      <div class="sensor-log-table-wrap">
+        <table class="sensor-log-table">
+          <thead>
+            <tr>
+              <th>時刻</th>
+              <th>室温</th>
+              <th>外気</th>
+              <th>照度</th>
+              <th>カーテン</th>
+              <th>イベント</th>
+            </tr>
+          </thead>
+          <tbody id="sensor-log-body">
+            <tr>
+              <td colspan="6" style="text-align:center; opacity:0.6;">読み込み中...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer style="margin-top: 3.5rem;">
+      <p>Copyright &copy; amekusa All Rights Reserved.</p>
+    </footer>
+  </div>
+
+  <script>
+    const isEn = document.documentElement.lang === 'en' || location.pathname.indexOf('/en/') !== -1;
+
+    const ACTION_MAP_EN = {
+      '冬・採光（開）': 'Winter Sunlight (Open)',
+      '冬・断熱（閉）': 'Winter Insulation (Closed)',
+      '夏・遮熱（閉）': 'Summer Heat Shield (Closed)',
+      '夏・排熱（開）': 'Summer Heat Exhaust (Open)',
+      '日中換気（窓開け）': 'Midday Vent (Open Window)',
+      '夕涼み（窓開け）': 'Evening Breeze (Open Window)',
+      '朝の窓閉め': 'Morning Window Close',
+      'テスト再生': 'Test Audio'
+    };
+
+    let selectedHours = 24;
+    let selectedMode = 'all';
+    let allHistory = [];
+    let latestRecord = null;
+    let sensorChart = null;
+
+    function getRecordTimeMs(rec) {
+      if (!rec) return 0;
+      if (rec.updated_at) {
+        const parsed = Date.parse(rec.updated_at);
+        if (!Number.isNaN(parsed)) return parsed;
+      }
+      if (typeof rec.timestamp === 'number') {
+        return rec.timestamp > 1e12 ? rec.timestamp : rec.timestamp * 1000;
+      }
+      return 0;
+    }
+
+    function formatTimeLabel(ms, showDate) {
+      const d = new Date(ms);
+      const hh = String(d.getHours()).padStart(2, '0');
+      const mm = String(d.getMinutes()).padStart(2, '0');
+      if (!showDate) return `${hh}:${mm}`;
+      const m = d.getMonth() + 1;
+      const day = d.getDate();
+      return `${m}/${day} ${hh}:${mm}`;
+    }
+
+    function formatActionText(rec) {
+      if (!rec) return isEn ? 'Normal Cruise' : '通常巡航中';
+      let actionText = rec.last_action;
+      if (isEn) {
+        if (rec.last_action_en) return rec.last_action_en;
+        if (ACTION_MAP_EN[actionText]) return ACTION_MAP_EN[actionText];
+        if (!actionText || actionText === 'なし' || actionText === 'None') return 'Normal Cruise';
+        return actionText;
+      }
+      if (!actionText || actionText === 'なし') return '通常巡航中';
+      return actionText;
+    }
+
+    function formatCurtainState(state) {
+      if (state === 'CLOSED') return isEn ? 'Closed' : '閉';
+      if (state === 'OPEN') return isEn ? 'Open' : '開';
+      return isEn ? 'Unknown' : '不明';
+    }
+
+    function getThemeColors() {
+      const dark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      return {
+        text: dark ? '#d8d2c6' : '#3d3932',
+        grid: dark ? 'rgba(200, 210, 185, 0.12)' : 'rgba(58, 90, 46, 0.1)',
+        indoor: dark ? '#ef8354' : '#c85a32',
+        outdoor: dark ? '#5dade2' : '#2b7bba',
+        lux: dark ? '#f4c430' : '#d49b1a',
+        luxFill: dark ? 'rgba(244, 196, 48, 0.12)' : 'rgba(212, 155, 26, 0.14)'
+      };
+    }
+
+    function filterByHours(records, hours) {
+      if (!records || records.length === 0) return [];
+      const cutoff = Date.now() - hours * 3600 * 1000;
+      const filtered = records.filter(r => getRecordTimeMs(r) >= cutoff);
+      return filtered.length > 0 ? filtered : records;
+    }
+
+    function calcStats(values) {
+      const nums = values.filter(v => typeof v === 'number' && Number.isFinite(v));
+      if (nums.length === 0) return null;
+      let min = nums[0];
+      let max = nums[0];
+      let sum = 0;
+      for (const n of nums) {
+        if (n < min) min = n;
+        if (n > max) max = n;
+        sum += n;
+      }
+      return { min, max, avg: sum / nums.length };
+    }
+
+    function updateCurrentSummary(latest) {
+      const indoorEl = document.getElementById('current-indoor');
+      const outdoorEl = document.getElementById('current-outdoor');
+      const luxEl = document.getElementById('current-lux');
+      const badgeEl = document.getElementById('current-curtain-badge');
+      const actionEl = document.getElementById('current-last-action');
+      const indicatorEl = document.getElementById('sensor-indicator');
+      const statusEl = document.getElementById('sensor-update-status');
+
+      if (!latest) {
+        statusEl.textContent = isEn ? 'Waiting for data' : 'データ待機中';
+        indicatorEl.classList.add('offline');
+        return;
+      }
+
+      indoorEl.textContent = typeof latest.indoor_temp === 'number' ? `${latest.indoor_temp.toFixed(1)}℃` : '--.-℃';
+      outdoorEl.textContent = typeof latest.outdoor_temp === 'number' ? `${latest.outdoor_temp.toFixed(1)}℃` : '--.-℃';
+      luxEl.textContent = typeof latest.lux === 'number' ? `${Math.round(latest.lux)} lx` : '-- lx';
+
+      const isClosed = latest.curtain_state === 'CLOSED';
+      const isOpen = latest.curtain_state === 'OPEN';
+      const curtainPrefix = isEn ? 'Curtains: ' : 'カーテン: ';
+      badgeEl.textContent = curtainPrefix + formatCurtainState(latest.curtain_state);
+      badgeEl.className = 'curtain-badge ' + (isClosed ? 'closed' : isOpen ? 'open' : '');
+      actionEl.textContent = formatActionText(latest);
+
+      const ms = getRecordTimeMs(latest);
+      if (ms > 0) {
+        const timeStr = formatTimeLabel(ms, true);
+        statusEl.textContent = (isEn ? 'Updated: ' : '最新受信: ') + timeStr;
+      } else {
+        statusEl.textContent = isEn ? 'Synced' : '同期完了';
+      }
+
+      indicatorEl.classList.remove('offline');
+      indicatorEl.title = isEn ? 'Online (ESP32-S3 is running)' : 'オンライン (ESP32-S3 稼働中)';
+    }
+
+    function updateStats(records) {
+      const indoorStats = calcStats(records.map(r => r.indoor_temp));
+      const outdoorStats = calcStats(records.map(r => r.outdoor_temp));
+      const luxStats = calcStats(records.map(r => r.lux));
+
+      document.getElementById('stat-indoor-minmax').textContent = indoorStats
+        ? `${indoorStats.max.toFixed(1)} / ${indoorStats.min.toFixed(1)} ℃`
+        : '--.- / --.- ℃';
+      document.getElementById('stat-indoor-avg').textContent = indoorStats
+        ? `${indoorStats.avg.toFixed(1)} ℃`
+        : '--.- ℃';
+
+      document.getElementById('stat-outdoor-minmax').textContent = outdoorStats
+        ? `${outdoorStats.max.toFixed(1)} / ${outdoorStats.min.toFixed(1)} ℃`
+        : '--.- / --.- ℃';
+      document.getElementById('stat-outdoor-avg').textContent = outdoorStats
+        ? `${outdoorStats.avg.toFixed(1)} ℃`
+        : '--.- ℃';
+
+      document.getElementById('stat-lux-maxavg').textContent = luxStats
+        ? `${Math.round(luxStats.max)} / ${Math.round(luxStats.avg)} lx`
+        : '-- / -- lx';
+      document.getElementById('stat-point-count').textContent = isEn
+        ? `${records.length} pts`
+        : `${records.length} 件`;
+    }
+
+    function updateLogTable(records) {
+      const tbody = document.getElementById('sensor-log-body');
+      if (!records || records.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; opacity:0.6;">${isEn ? 'No data yet' : 'データがありません'}</td></tr>`;
+        return;
+      }
+
+      const recent = [...records].reverse().slice(0, 20);
+      tbody.innerHTML = recent.map(rec => {
+        const ms = getRecordTimeMs(rec);
+        const timeStr = ms > 0 ? formatTimeLabel(ms, true) : '--';
+        const indoor = typeof rec.indoor_temp === 'number' ? `${rec.indoor_temp.toFixed(1)}℃` : '--';
+        const outdoor = typeof rec.outdoor_temp === 'number' ? `${rec.outdoor_temp.toFixed(1)}℃` : '--';
+        const lux = typeof rec.lux === 'number' ? `${Math.round(rec.lux)} lx` : '--';
+        const curtain = formatCurtainState(rec.curtain_state);
+        const action = formatActionText(rec);
+        return `<tr>
+          <td>${timeStr}</td>
+          <td>${indoor}</td>
+          <td>${outdoor}</td>
+          <td>${lux}</td>
+          <td>${curtain}</td>
+          <td>${action}</td>
+        </tr>`;
+      }).join('');
+    }
+
+    function renderChart(records) {
+      const noticeEl = document.getElementById('sensor-notice');
+      if (records.length === 0) {
+        noticeEl.style.display = 'block';
+        noticeEl.textContent = isEn
+          ? 'Waiting for sensor data from ESP32-S3.'
+          : 'ESP32-S3 からのデータ受信を待機しています。';
+      } else if (records.length <= 2) {
+        noticeEl.style.display = 'block';
+        noticeEl.textContent = isEn
+          ? 'History logging has just started. Data points will be plotted automatically every 5 minutes as the ESP32-S3 reports.'
+          : '履歴データの蓄積を開始しました。ESP32-S3 からの 5 分ごとの送信に合わせてグラフが順次描画されます。';
+      } else {
+        noticeEl.style.display = 'none';
+      }
+
+      const showDate = selectedHours > 24;
+      const labels = records.map(r => formatTimeLabel(getRecordTimeMs(r), showDate));
+      const indoorData = records.map(r => (typeof r.indoor_temp === 'number' ? r.indoor_temp : null));
+      const outdoorData = records.map(r => (typeof r.outdoor_temp === 'number' ? r.outdoor_temp : null));
+      const luxData = records.map(r => (typeof r.lux === 'number' ? r.lux : null));
+
+      const colors = getThemeColors();
+      const showTemp = selectedMode === 'all' || selectedMode === 'temp';
+      const showLux = selectedMode === 'all' || selectedMode === 'lux';
+
+      const datasets = [];
+      if (showTemp) {
+        datasets.push({
+          label: isEn ? 'Room Temp (°C)' : '室温 (°C)',
+          data: indoorData,
+          borderColor: colors.indoor,
+          backgroundColor: colors.indoor,
+          borderWidth: 2,
+          pointRadius: records.length > 80 ? 0 : 2.5,
+          pointHoverRadius: 5,
+          tension: 0.25,
+          spanGaps: true,
+          yAxisID: 'yTemp'
+        });
+        datasets.push({
+          label: isEn ? 'Outdoor Temp (°C)' : '外気 (°C)',
+          data: outdoorData,
+          borderColor: colors.outdoor,
+          backgroundColor: colors.outdoor,
+          borderWidth: 2,
+          pointRadius: records.length > 80 ? 0 : 2.5,
+          pointHoverRadius: 5,
+          tension: 0.25,
+          spanGaps: true,
+          yAxisID: 'yTemp'
+        });
+      }
+
+      if (showLux) {
+        datasets.push({
+          label: isEn ? 'Illuminance (lx)' : '照度 (lx)',
+          data: luxData,
+          borderColor: colors.lux,
+          backgroundColor: colors.luxFill,
+          borderWidth: 1.8,
+          fill: true,
+          pointRadius: records.length > 80 ? 0 : 2.5,
+          pointHoverRadius: 5,
+          tension: 0.25,
+          spanGaps: true,
+          yAxisID: 'yLux'
+        });
+      }
+
+      const scales = {
+        x: {
+          ticks: {
+            color: colors.text,
+            maxTicksLimit: 8,
+            maxRotation: 0
+          },
+          grid: {
+            color: colors.grid
+          }
+        }
+      };
+
+      if (showTemp) {
+        scales.yTemp = {
+          type: 'linear',
+          position: 'left',
+          title: {
+            display: true,
+            text: isEn ? 'Temperature (°C)' : '気温 (°C)',
+            color: colors.text
+          },
+          ticks: {
+            color: colors.text,
+            callback: v => `${v}°C`
+          },
+          grid: {
+            color: colors.grid
+          }
+        };
+      }
+
+      if (showLux) {
+        scales.yLux = {
+          type: 'linear',
+          position: showTemp ? 'right' : 'left',
+          min: 0,
+          suggestedMax: 100,
+          title: {
+            display: true,
+            text: isEn ? 'Illuminance (lx)' : '照度 (lx)',
+            color: colors.text
+          },
+          ticks: {
+            color: colors.text,
+            callback: v => `${v} lx`
+          },
+          grid: {
+            drawOnChartArea: !showTemp,
+            color: colors.grid
+          }
+        };
+      }
+
+      const ctx = document.getElementById('sensor-chart').getContext('2d');
+      if (sensorChart) {
+        sensorChart.destroy();
+      }
+
+      sensorChart = new Chart(ctx, {
+        type: 'line',
+        data: { labels, datasets },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: {
+            mode: 'index',
+            intersect: false
+          },
+          plugins: {
+            legend: {
+              labels: {
+                color: colors.text,
+                usePointStyle: true
+              }
+            },
+            tooltip: {
+              callbacks: {
+                title: (items) => {
+                  if (!items || items.length === 0) return '';
+                  const idx = items[0].dataIndex;
+                  const ms = getRecordTimeMs(records[idx]);
+                  return ms > 0 ? new Date(ms).toLocaleString() : items[0].label;
+                },
+                afterBody: (items) => {
+                  if (!items || items.length === 0) return '';
+                  const idx = items[0].dataIndex;
+                  const rec = records[idx];
+                  if (!rec) return '';
+                  const cLabel = isEn ? 'Curtains' : 'カーテン';
+                  return `${cLabel}: ${formatCurtainState(rec.curtain_state)}`;
+                }
+              }
+            }
+          },
+          scales
+        }
+      });
+    }
+
+    function refreshView() {
+      const filtered = filterByHours(allHistory, selectedHours);
+      updateCurrentSummary(latestRecord);
+      updateStats(filtered);
+      updateLogTable(filtered);
+      renderChart(filtered);
+    }
+
+    async function fetchSensorHistory() {
+      const statusEl = document.getElementById('sensor-update-status');
+      const indicatorEl = document.getElementById('sensor-indicator');
+      try {
+        const response = await fetch('/api/curtain?history=1&limit=2016');
+        if (!response.ok) throw new Error('HTTP ' + response.status);
+        const data = await response.json();
+        latestRecord = data.latest || null;
+        allHistory = Array.isArray(data.history) ? data.history : [];
+        refreshView();
+      } catch (err) {
+        console.warn('Failed to fetch sensor history:', err);
+        statusEl.textContent = isEn ? 'Connection error' : '取得エラー';
+        indicatorEl.classList.add('offline');
+      }
+    }
+
+    document.querySelectorAll('.sensor-btn[data-hours]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.sensor-btn[data-hours]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        selectedHours = parseInt(btn.dataset.hours, 10) || 24;
+        refreshView();
+      });
+    });
+
+    document.querySelectorAll('.sensor-btn[data-mode]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.sensor-btn[data-mode]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        selectedMode = btn.dataset.mode || 'all';
+        refreshView();
+      });
+    });
+
+    document.getElementById('sensor-refresh-btn').addEventListener('click', fetchSensorHistory);
+
+    if (window.matchMedia) {
+      window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+        refreshView();
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      fetchSensorHistory();
+      setInterval(fetchSensorHistory, 60000);
+    });
+  </script>
+</body>
+
+</html>

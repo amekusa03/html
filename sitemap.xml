@@ -17,6 +17,14 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://amekusa.vercel.app/sensor/</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://amekusa.vercel.app/sensor/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://amekusa.vercel.app/en/sensor/"/>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://amekusa.vercel.app/Photo1</loc>
     <xhtml:link rel="alternate" hreflang="ja" href="https://amekusa.vercel.app/Photo1"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://amekusa.vercel.app/en/Photo1"/>
