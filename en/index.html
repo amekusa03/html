@@ -580,10 +580,12 @@ Home. An ambient experiment that visualizes the “breathing” of a room throug
       { slug: "2026-12-02-travel", date: "2026.12.02", title: "Crossing the Border by Train and Heading South: An 8-Day Tour of Switzerland and Italy", categories: ["Others"] },
       { slug: "2026-12-03-sensor", date: "2026.12.03", title: "\"The 'Unusual Midday Temperature' Spotted on a 24-Hour Graph\" \u2014 A Record of Direct Sunlight, the CdS Light Sensor, and Resistance Adjustments \u2014", categories: ["Development", "ESP32"] },
       { slug: "2026-12-05-csi", date: "2026.12.05", title: "Detecting \"Human Movement\" Without Additional Sensors: An Experiment with a Human Detection Monitor Using ESP32-S3 and Wi-Fi CSI", categories: ["Development", "ESP32"] },
+      { slug: "2026-12-06-broadcast", date: "2026.12.06", title: "How to Play Audio on Google Home via \u201cBroadcast\u201d Without a Home Server \u2014 An Idea for Integrating the ESP32-C3 (esp-matter) and ESP32-S3 \u2014", categories: ["Development", "ESP32"] },
     ];
 
     // 最新記事の一行要約（トップページでの一覧性・滞在率向上用）
     const ESSAY_SUMMARIES = {
+      "2026-12-06-broadcast": "",
       "2026-12-05-cis": "We're adding a new human detection feature, but this doesn't require any additional sensors. It attempts to detect movement by monitoring the ESP32's Wi-Fi.",
       "2026-12-03-sensor": "A record showing the sharp daytime temperature spike and the light intensity plateauing at 400 lx, as seen in the 24-hour graph from the balcony environmental sensor. This document documents how ADC saturation was resolved by implementing shading measures against direct sunlight and changing the CdS pull-down resistor from 9.1 k\u03a9 to 1 k\u03a9.",
       "2026-12-02-travel": "An 8-day itinerary that takes you by train from the Swiss Alps across the border and southward through Milan, Venice, Florence, and Rome. A journey designed to explore the breathtaking scenery and authentic local cuisine of each destination.",
@@ -611,7 +613,6 @@ Home. An ambient experiment that visualizes the “breathing” of a room throug
       "2026-11-14-lunchmemo": "I created the v2.0 APK package for \"LunchMemo,\" a homemade lunch planner app that I use every single day, and published it on GitHub Releases.",
       "2026-11-09-caraudio": "A record of how I rebuilt my homemade Android app from scratch, focusing specifically on comparing frequency responses using a logarithmic sweep and measuring reverberation inside a car.",
       "2026-11-07-Lens": "A close call one late-autumn morning, when the low morning sun shone through my reading glasses on the desk and focused on the black frame of my computer monitor.",
-      "2026-11-04-speaker": "A plan to verify the circuitry of the tweeter I purchased on Yahoo! Auctions, replace its capacitors with film capacitors, and repurpose the rear wiring.",
     };
 
     const CATEGORY_ORDER = ["Development", "Android", "Linux", "Python", "ESP32", "Car", "Music", "Daily Life", "Others"];
