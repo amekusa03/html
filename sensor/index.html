@@ -107,6 +107,11 @@
         <button type="button" class="sensor-btn" data-mode="lux">照度のみ</button>
       </div>
 
+      <div class="sensor-btn-group" role="group" aria-label="照度縦軸">
+        <button type="button" class="sensor-btn active" data-lux-scale="log">照度: 対数</button>
+        <button type="button" class="sensor-btn" data-lux-scale="linear">照度: 等間隔</button>
+      </div>
+
       <div class="sensor-status-meta">
         <span class="curtain-status-indicator offline" id="sensor-indicator" title="観測待機中"></span>
         <span id="sensor-update-status">読み込み中...</span>
@@ -184,9 +189,23 @@
 
     let selectedHours = 24;
     let selectedMode = 'all';
+    let selectedLuxScale = 'log';
     let allHistory = [];
     let latestRecord = null;
     let sensorChart = null;
+
+    const LUX_LOG_TICKS = [0, 3, 10, 30, 100, 300, 1000, 3000, 10000, 30000, 100000];
+
+    function luxToLogPlot(lux) {
+      if (typeof lux !== 'number' || !Number.isFinite(lux)) return null;
+      return Math.log10(Math.max(lux, 0) + 1);
+    }
+
+    function formatLuxValue(lux) {
+      if (typeof lux !== 'number' || !Number.isFinite(lux)) return '--';
+      if (lux > 0 && lux < 10) return lux.toFixed(1);
+      return Math.round(lux).toLocaleString();
+    }
 
     function getRecordTimeMs(rec) {
       if (!rec) return 0;
@@ -384,7 +403,16 @@
       const labels = records.map(r => formatTimeLabel(getRecordTimeMs(r), showDate));
       const indoorData = records.map(r => (typeof r.indoor_temp === 'number' ? r.indoor_temp : null));
       const outdoorData = records.map(r => (typeof r.outdoor_temp === 'number' ? r.outdoor_temp : null));
-      const luxData = records.map(r => (typeof r.lux === 'number' ? r.lux : null));
+      const useLogLux = selectedLuxScale === 'log';
+      const luxData = records.map(r => {
+        if (typeof r.lux !== 'number' || !Number.isFinite(r.lux)) return null;
+        return useLogLux ? luxToLogPlot(r.lux) : r.lux;
+      });
+      const maxObservedLux = records.reduce((mx, r) => (
+        typeof r.lux === 'number' && Number.isFinite(r.lux) && r.lux > mx ? r.lux : mx
+      ), 0);
+      const maxLuxTick = LUX_LOG_TICKS.find(t => t >= Math.max(maxObservedLux, 100)) || LUX_LOG_TICKS[LUX_LOG_TICKS.length - 1];
+      const visibleLuxTicks = LUX_LOG_TICKS.filter(t => t <= maxLuxTick);
 
       const colors = getThemeColors();
       const showTemp = selectedMode === 'all' || selectedMode === 'temp';
@@ -471,15 +499,29 @@
           type: 'linear',
           position: showTemp ? 'right' : 'left',
           min: 0,
-          suggestedMax: 100,
+          ...(useLogLux
+            ? {
+                max: Math.log10(maxLuxTick + 1),
+                afterBuildTicks: (axis) => {
+                  axis.ticks = visibleLuxTicks.map(v => ({ value: Math.log10(v + 1) }));
+                }
+              }
+            : {
+                suggestedMax: 100
+              }),
           title: {
             display: true,
-            text: isEn ? 'Illuminance (lx)' : '照度 (lx)',
+            text: useLogLux
+              ? (isEn ? 'Illuminance (lx, log)' : '照度 (lx・対数)')
+              : (isEn ? 'Illuminance (lx)' : '照度 (lx)'),
             color: colors.text
           },
           ticks: {
             color: colors.text,
-            callback: v => `${v} lx`
+            callback: v => {
+              const raw = useLogLux ? Math.round(Math.pow(10, v) - 1) : v;
+              return `${raw.toLocaleString()} lx`;
+            }
           },
           grid: {
             drawOnChartArea: !showTemp,
@@ -517,6 +559,15 @@
                   const idx = items[0].dataIndex;
                   const ms = getRecordTimeMs(records[idx]);
                   return ms > 0 ? new Date(ms).toLocaleString() : items[0].label;
+                },
+                label: (ctx) => {
+                  if (ctx.dataset.yAxisID === 'yLux') {
+                    const rec = records[ctx.dataIndex];
+                    const rawLux = rec ? rec.lux : null;
+                    return `${ctx.dataset.label}: ${formatLuxValue(rawLux)} lx`;
+                  }
+                  const val = ctx.parsed && typeof ctx.parsed.y === 'number' ? ctx.parsed.y.toFixed(1) : '--';
+                  return `${ctx.dataset.label}: ${val}℃`;
                 },
                 afterBody: (items) => {
                   if (!items || items.length === 0) return '';
@@ -573,6 +624,15 @@
         document.querySelectorAll('.sensor-btn[data-mode]').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
         selectedMode = btn.dataset.mode || 'all';
+        refreshView();
+      });
+    });
+
+    document.querySelectorAll('.sensor-btn[data-lux-scale]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.sensor-btn[data-lux-scale]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        selectedLuxScale = btn.dataset.luxScale || 'log';
         refreshView();
       });
     });
