@@ -98,9 +98,9 @@
 <button class="sensor-btn" data-mode="temp" type="button">Temperature Only</button>
 <button class="sensor-btn" data-mode="lux" type="button">Illuminance Only</button>
 </div>
-<div aria-label="Illuminance scale" class="sensor-btn-group" role="group">
-<button class="sensor-btn active" data-lux-scale="log" type="button">Lux: Log</button>
-<button class="sensor-btn" data-lux-scale="linear" type="button">Lux: Linear</button>
+<div aria-label="照度縦軸" class="sensor-btn-group" role="group">
+<button class="sensor-btn active" data-lux-scale="log" type="button">Illuminance: Logarithmic</button>
+<button class="sensor-btn" data-lux-scale="linear" type="button">Illuminance: Equidistant</button>
 </div>
 <div class="sensor-status-meta">
 <span class="curtain-status-indicator offline" id="sensor-indicator" title="Waiting for observations"></span>
@@ -495,7 +495,9 @@
               }),
           title: {
             display: true,
-            text: useLogLux ? 'Illuminance (lx, log)' : 'Illuminance (lx)',
+            text: useLogLux
+              ? (isEn ? 'Illuminance (lx, log)' : 'Illuminance (lx, logarithmic)')
+              : (isEn ? 'Illuminance (lx)' : 'Illuminance (lx)'),
             color: colors.text
           },
           ticks: {
