@@ -596,11 +596,13 @@
       { slug: "2026-12-14-launch", date: "2026-12-14", title: "Lunch Memoをversion 2.1へ 〜多言語対応と4つのデザインテーマ〜", categories: ["開発", "Android"]},
       { slug: "2026-12-16-smartpc", date: "2026-12-16", title: "再ビルドの手間から解放される 〜ESP32-C6 デバイスに NVS ＋ 組み込み Web UI を載せた記録〜", categories: ["開発", "ESP32"] },
       { slug: "2026-12-19-matter", date: "2026-12-19", title: "回路づくりと初めての Issue 管理に挑んで 〜ESP32-S3 で Google Home 対応 Matter 学習リモコンを作った記録〜", categories: ["開発", "ESP32"] },
-      { slug: "2026-12-21-Wellbeing", date: "2026-12-21", title: "Ubuntuのウェルビーイングが良すぎたので、Windows版が欲しくなった話", categories: ["開発"]  }
+      { slug: "2026-12-21-Wellbeing", date: "2026-12-21", title: "Ubuntuのウェルビーイングが良すぎたので、Windows版が欲しくなった話", categories: ["開発"]  },
+      { slug: "2026-12-22-esp32", date: "2026-12-22", title: "引き算のスマートホーム設計 〜ESP32-S3を1台まるごと不要にした「スリム化」の記録〜", categories: ["開発", "ESP32"]  },
    ];
 
     // 最新記事の一行要約（トップページでの一覧性・滞在率向上用）
     const ESSAY_SUMMARIES = {
+      "2026-12-22-esp32": "いつの間にか3台構成になっていた自作スマートホームを見直し、使わないSwitchBot操作を削ってESP32-S3の温熱自律判定と24時間グラフを親機ESP32-C3へ統合。ハードを1台まるごと削減したスリム化の記録。",
       "2026-12-21-Wellbeing": "Ubuntuのウェルビーイング機能に着想を得て、仕事で一番長く使うWindows向けにC# / .NET 10で同じような休憩・スクリーンタイム管理アプリを自作し始めた記録。",
       "2026-12-19-matter": "ESP32-S3と汎用電子部品でGoogle Home対応のMatter学習リモコンを自作。回路づくりと初のGitHub Issue管理、ESP-Matterのハマりどころの記録。",
       "2026-12-16-smartpc": "Smartpc & notfiyのカスタマイズをWebアプリに",
@@ -632,7 +634,6 @@
       "2026-11-17-know": "音響工学や回路の前に必要なのは「自分にとっての良い音」を知ること。車内オーディオの改善に不可欠な原体験と基準づくりの話。",
       "2026-11-17-hedunit": "社外DSP内蔵機を選ぶ王道か、あえて純正のまま実験DIYを楽しむか。カーオーディオのスタート地点となるヘッドユニット選びの考察。",
       "2026-11-16-android": "野良APKのインストール制限緩和を受け、GitHub CLIを活用した高速リリースと自作アプリのAPK配布を再開した話。",
-      "2026-11-16-esp32": "ESP-IDF v6系のモダンな再設計を調べたうえで、稼働中のエアコン制御はLTSのv5.5系を維持することにした記録。",
     };
 
     const CATEGORY_ORDER = ["開発", "Android", "Linux", "Python", "ESP32", "車", "音楽", "日常", "その他"];
