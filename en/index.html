@@ -592,11 +592,13 @@ Home. An ambient experiment that visualizes the “breathing” of a room throug
       { slug: "2026-12-22-esp32", date: "2026-12-22", title: "Smart Home Design Through Subtraction: A Record of the \u201cStreamlining\u201d Process That Eliminated the Need for an Entire ESP32-S3 Unit", categories: ["Development", "ESP32"] },
       { slug: "2026-12-26-noise", date: "2026-12-26", title: "The Labyrinth of Car Audio: In Search of the Causes of Noise", categories: ["Car", "Music"] },
       { slug: "2026-12-26-oscillo", date: "2026-12-26", title: "My First Full-Scale Circuit and the True Power of the ESP32-S3: Mistakes and Lessons Learned While Building an Edge DSP Oscilloscope for Automotive and Audio Applications", categories: ["Development", "ESP32", "Car"] },
-      { slug: "2026-12-30-oscillo", date: "2026-12-30", title: "Edge DSP Oscilloscope for In-Vehicle and Audio Applications Finally Complete \u2014 A Log of Two Weeks of Hard Work \u2014", categories: ["Development", "ESP32", "Car"] }
+      { slug: "2026-12-30-oscillo", date: "2026-12-30", title: "Edge DSP Oscilloscope for In-Vehicle and Audio Applications Finally Complete \u2014 A Log of Two Weeks of Hard Work \u2014", categories: ["Development", "ESP32", "Car"] },
+      { slug: "2026-12-31-noise", date: "2026-12-31", title: "The Labyrinth of Car Audio: Discovering Noise! And On to a New Mystery...", categories: ["Car", "Music"] }
    ];
 
     // 最新記事の一行要約（トップページでの一覧性・滞在率向上用）
     const ESSAY_SUMMARIES = {
+      "2026-12-31-noise": "I used my homemade DSP oscilloscope to detect the momentary voltage drop that occurs when the seat heater is activated. I attempted to resolve the issue by boosting the power supply with a 9,400 \u03bcF capacitor, but an unexpected break in the glass tube fuse sent me back to square one.",
       "2026-12-30-oscillo": "After overcoming a series of hardware issues and trial and error with the software, the ESP32-S3 edge DSP oscilloscope for in-vehicle and audio applications is finally complete. I recorded a video showing the waveforms in action on the actual device.",
       "2026-12-26-oscillo": "Leveraging the ESP32-S3\u2019s GDMA and 128-bit PIE SIMD, I built my own edge DSP oscilloscope for automotive and audio applications. This project includes a GND plane solution that turned a mistaken order of a cross-wired PCB into an advantage, as well as records of FFT and THD+N measurements on the actual device.",
       "2026-12-26-noise": "I didn't want to just brush off the car audio noise caused by the seat heater as \"maybe.\" Since I didn't have a meter, I decided to build my own low-cost oscilloscope using an ESP32\u2014the usual start to one of my DIY projects.",
